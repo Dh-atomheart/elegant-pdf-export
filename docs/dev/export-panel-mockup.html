@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PDF 导出面板 · 交互原型</title>
+<style>
+  :root {
+    --bg: #1b1b1f;
+    --panel: #222227;
+    --panel2: #2a2a30;
+    --border: #36363d;
+    --text: #e6e6e9;
+    --muted: #9a9aa3;
+    --accent: #7c5cff;
+    --accent2: #5c7cff;
+    --paper: #ffffff;
+    --ink: #1f2328;
+    --doc-zoom: 1;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(1200px 600px at 20% -10%, #2a2536, var(--bg));
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  /* ===== 模态框 ===== */
+  .modal {
+    width: min(1180px, 100%);
+    height: min(760px, 94vh);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 24px 70px rgba(0,0,0,.5);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ===== 顶栏 ===== */
+  .toolbar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    flex: 0 0 auto;
+  }
+  .toolbar .title { font-weight: 650; font-size: 15px; }
+  .toolbar .sub { color: var(--muted); font-size: 12px; margin-left: 4px; }
+  .spacer { flex: 1; }
+  .toolbar select {
+    background: var(--panel2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 10px; font-size: 13px;
+  }
+  .btn {
+    border: 1px solid var(--border); background: var(--panel2); color: var(--text);
+    border-radius: 8px; padding: 8px 14px; font-size: 13px; cursor: pointer;
+  }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; color: #fff; font-weight: 600;
+  }
+
+  /* ===== 主体：左配置 + 右预览 ===== */
+  .body { display: flex; flex: 1 1 auto; min-height: 0; }
+  .config {
+    width: 300px; flex: 0 0 300px;
+    overflow-y: auto; padding: 14px 14px 24px;
+    border-right: 1px solid var(--border);
+  }
+  .preview { flex: 1 1 auto; overflow: auto; padding: 22px; display: flex; justify-content: center; background: #141417; }
+
+  .group { margin-bottom: 18px; }
+  .group > .gh {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--muted); margin: 0 0 10px; font-weight: 650;
+  }
+  .row { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; font-size: 13px; }
+  .row label { color: var(--muted); min-width: 56px; }
+  .row select, .row input[type=number] {
+    flex: 1; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 13px;
+  }
+  .row input[type=number] { width: 64px; flex: 0 0 64px; }
+
+  /* 缩放高亮卡片 */
+  .zoom-card {
+    background: linear-gradient(135deg, rgba(124,92,255,.14), rgba(92,124,255,.10));
+    border: 1px solid rgba(124,92,255,.4); border-radius: 12px; padding: 12px;
+  }
+  .zoom-card .tag {
+    display: inline-block; font-size: 11px; font-weight: 700; color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 20px; padding: 2px 9px; margin-bottom: 10px;
+  }
+  .zoom-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  .zoom-label b { font-variant-numeric: tabular-nums; color: #fff; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .hint { font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 6px; }
+
+  .checkbox { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 8px; cursor: pointer; }
+  .checkbox input { accent-color: var(--accent); }
+
+  /* ===== 纸张预览 ===== */
+  .pages { display: flex; flex-direction: column; gap: 18px; align-items: center; }
+  .sheet {
+    width: 595px;                  /* A4 @96dpi ≈ 794px 高，这里为可读缩小 */
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 3px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.45);
+    overflow: hidden;
+    position: relative;
+  }
+  .sheet .page-head {
+    position: sticky; top: 0; font-size: 10px; color: #8a8a92;
+    padding: 4px 12px; background: #f5f5f7; border-bottom: 1px solid #e4e4e8;
+    display: flex; justify-content: space-between;
+  }
+  .doc { padding: 34px 38px; transform-origin: top left; zoom: var(--doc-zoom); }
+
+  /* 文档内容样式（随预设切换） */
+  .doc h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -.01em; }
+  .doc .meta { color: #888; font-size: 12px; margin-bottom: 18px; }
+  .doc h2 { font-size: 17px; margin: 20px 0 8px; }
+  .doc p { font-size: 13.5px; line-height: 1.7; color: #333; margin: 0 0 10px; }
+  .doc code { font-family: "SF Mono", Consolas, monospace; font-size: 12px; background: #f0f0f3; padding: 1px 5px; border-radius: 4px; }
+  .doc pre { background: #20242c; color: #d8dee9; padding: 14px 16px; border-radius: 8px; font-size: 12px; overflow-x: auto; }
+  .doc table { border-collapse: collapse; width: 100%; font-size: 12.5px; margin: 12px 0; }
+  .doc th, .doc td { border: 1px solid #ddd; padding: 6px 9px; text-align: left; }
+  .doc th { background: #f2f2f5; }
+
+  /* mermaid 图容器 */
+  .mermaid {
+    margin: 14px 0; position: relative; border: 1px dashed #d9d9e0;
+    border-radius: 10px; padding: 10px; background: #fbfbfd;
+    break-inside: avoid;
+  }
+  .mermaid .badge {
+    position: absolute; top: 8px; right: 8px; font-size: 10px; font-weight: 700;
+    background: #7c5cff; color: #fff; border-radius: 10px; padding: 2px 8px;
+    opacity: .95;
+  }
+  .mermaid svg { display: block; margin: 0 auto; }
+
+  /* 三种 mermaid 适配状态 */
+  .fit-width  .mermaid svg { width: 100%; height: auto; }
+  .fit-upscale .mermaid svg { width: 100%; height: auto; }
+  .fit-original .mermaid svg { width: auto; height: auto; max-width: 100%; }
+
+  .statusbar {
+    flex: 0 0 auto; padding: 9px 16px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted); display: flex; gap: 16px;
+  }
+  .statusbar b { color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="modal">
+  <!-- 顶栏 -->
+  <div class="toolbar">
+    <span class="title">PDF 导出</span><span class="sub">导出当前笔记</span>
+    <div class="spacer"></div>
+    <select id="preset">
+      <option value="minimal">预设：极简 Minimal</option>
+      <option value="academic">预设：学术 Academic</option>
+      <option value="modern">预设：现代 Modern</option>
+    </select>
+    <button class="btn primary">导出 PDF ▾</button>
+  </div>
+
+  <!-- 主体 -->
+  <div class="body">
+    <!-- 左：配置 -->
+    <div class="config">
+      <div class="group">
+        <div class="gh">页面</div>
+        <div class="row">
+          <label>尺寸</label>
+          <select><option>A4</option><option>A5</option><option>Letter</option><option>Legal</option><option>自定义</option></select>
+        </div>
+        <div class="row">
+          <label>方向</label>
+          <select><option>纵向</option><option>横向</option></select>
+        </div>
+        <div class="row">
+          <label>边距</label>
+          <select><option>默认</option><option>窄</option><option>无</option><option>自定义</option></select>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="gh">缩放 ★</div>
+        <div class="zoom-card">
+          <span class="tag">核心能力</span>
+          <div class="zoom-label">
+            <span>全局页面缩放</span><b id="zoomReadout">100%</b>
+          </div>
+          <input type="range" id="scale" min="50" max="150" value="100" step="1" />
+          <div class="hint">等效打印缩放：改变一页容纳的内容量，实时重排分页。</div>
+
+          <div class="zoom-label" style="margin-top:12px;">
+            <span>mermaid 图表适配</span>
+          </div>
+          <select id="fit" style="width:100%; background:#1d1d22; color:#fff; border:1px solid #3a3a44; border-radius:8px; padding:7px;">
+            <option value="fit-width">适应宽度（缩到不溢出，不放大）</option>
+            <option value="fit-upscale">放大到满宽（消除小图留白）</option>
+            <option value="fit-original">保持原尺寸</option>
+          </select>
+          <div class="hint">自动测量每个图表，矢量缩放无损，可避免空白与溢出。</div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="gh">样式</div>
+        <div class="row">
+          <label>字体</label>
+          <select><option>系统默认</option><option>宋体 / Serif</option><option>黑体 / Sans</option></select>
+        </div>
+        <div class="row">
+          <label>代码</label>
+          <select><option>GitHub Light</option><option>Dracula</option><option>Monokai</option></select>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="gh">页眉页脚</div>
+        <label class="checkbox"><input type="checkbox" checked /> 页眉（文件名）</label>
+        <label class="checkbox"><input type="checkbox" checked /> 页脚（页码 / 总页数）</label>
+      </div>
+
+      <div class="group">
+        <div class="gh">结构</div>
+        <label class="checkbox"><input type="checkbox" checked /> 大纲书签</label>
+        <label class="checkbox"><input type="checkbox" /> 写入元数据（frontmatter）</label>
+        <label class="checkbox"><input type="checkbox" /> 手动分页（///）</label>
+      </div>
+    </div>
+
+    <!-- 右：预览 -->
+    <div class="preview">
+      <div class="pages">
+        <div class="sheet" id="sheet1">
+          <div class="page-head"><span>第 1 页</span><span>A4 · 缩放 <b id="pageZoom">100%</b></span></div>
+          <div class="doc" id="doc1">
+            <h1>从需求到发布的流水线</h1>
+            <div class="meta">2026-11-06 · 作者：你 · 标签：工程</div>
+            <p>本文梳理一条典型交付链路，并展示<b>mermaid 图表在 PDF 导出中的自动适配</b>如何消除空白与溢出。拖动左侧「全局缩放」滑杆，可以看到整页内容实时重排。</p>
+            <h2>1. 流程总览</h2>
+            <div class="mermaid" id="mmd">
+              <span class="badge" id="badge1">已缩放 100%</span>
+              <svg id="mmdSvg" viewBox="0 0 520 150" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+                <defs>
+                  <marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                    <path d="M0,0 L9,3 L0,6 Z" fill="#5a5a66"/>
+                  </marker>
+                </defs>
+                <rect x="0"   y="60" width="92" height="34" rx="8" fill="#eef1ff" stroke="#7c5cff"/>
+                <text x="46"  y="81" text-anchor="middle" font-size="13" fill="#2b2b33">需求</text>
+                <path d="M92,77 L118,77" stroke="#5a5a66" stroke-width="1.5" marker-end="url(#arr)"/>
+                <path d="M118,40 L150,77 L118,114 Z" fill="#fff4e6" stroke="#e8a13c"/>
+                <text x="118" y="82" text-anchor="middle" font-size="12" fill="#5c3a0a">方案</text>
+                <path d="M150,77 L176,77" stroke="#5a5a66" stroke-width="1.5" marker-end="url(#arr)"/>
+                <rect x="176" y="60" width="92" height="34" rx="8" fill="#e9f9ef" stroke="#2fa662"/>
+                <text x="222" y="81" text-anchor="middle" font-size="13" fill="#14381f">实现</text>
+                <path d="M268,77 L294,77" stroke="#5a5a66" stroke-width="1.5" marker-end="url(#arr)"/>
+                <rect x="294" y="60" width="92" height="34" rx="8" fill="#fff0f2" stroke="#e0526b"/>
+                <text x="340" y="81" text-anchor="middle" font-size="13" fill="#5c0f1e">测试</text>
+                <path d="M386,77 L412,77" stroke="#5a5a66" stroke-width="1.5" marker-end="url(#arr)"/>
+                <rect x="412" y="60" width="108" height="34" rx="8" fill="#eef1ff" stroke="#7c5cff"/>
+                <text x="466" y="81" text-anchor="middle" font-size="13" fill="#2b2b33">发布</text>
+              </svg>
+            </div>
+            <p>上图为一条典型的流程图。当左侧选择「放大到满宽」时，若图本身较窄，它会自动放大填满内容宽度，避免右侧大块留白。</p>
+          </div>
+        </div>
+
+        <div class="sheet">
+          <div class="page-head"><span>第 2 页</span><span>A4</span></div>
+          <div class="doc">
+            <h2>2. 关键指标</h2>
+            <table>
+              <tr><th>阶段</th><th>耗时</th><th>备注</th></tr>
+              <tr><td>需求澄清</td><td>0.5d</td><td>含评审</td></tr>
+              <tr><td>实现</td><td>3d</td><td>含单元测试</td></tr>
+              <tr><td>发布</td><td>0.5d</td><td>灰度 + 全量</td></tr>
+            </table>
+            <pre>const pipeline = [require, design, build, test, release];</pre>
+            <p>导出为 PDF 时，代码块保留高亮主题、表格支持跨页控制、图表保持矢量清晰。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 状态栏 -->
+  <div class="statusbar">
+    <span>共 <b id="pageCount">2</b> 页</span>
+    <span>·</span>
+    <span>图表适配：<b id="fitStatus">适应宽度</b></span>
+    <span>·</span>
+    <span>预览与导出使用同一套渲染，所见即所得</span>
+  </div>
+</div>
+
+<script>
+  const scaleEl = document.getElementById('scale');
+  const zoomReadout = document.getElementById('zoomReadout');
+  const pageZoom = document.getElementById('pageZoom');
+  const fitEl = document.getElementById('fit');
+  const fitStatus = document.getElementById('fitStatus');
+  const pages = document.querySelector('.pages');
+  const badge1 = document.getElementById('badge1');
+  const mmdSvg = document.getElementById('mmdSvg');
+  const presetEl = document.getElementById('preset');
+
+  function applyScale() {
+    const v = scaleEl.value;
+    zoomReadout.textContent = v + '%';
+    pageZoom.textContent = v + '%';
+    document.documentElement.style.setProperty('--doc-zoom', (v / 100).toFixed(2));
+    // 粗略页数估计：正文高度按缩放比例变化
+    const base = 2;
+    const ratio = v / 100;
+    const pages = ratio >= 1.35 ? 3 : (ratio >= 0.8 ? 2 : 1);
+    document.getElementById('pageCount').textContent = pages;
+  }
+
+  const FIT_LABEL = {
+    'fit-width':   { status: '适应宽度', badge: '已缩放 100%',   cls: 'fit-width'   },
+    'fit-upscale': { status: '放大到满宽', badge: '已放大至 120%', cls: 'fit-upscale' },
+    'fit-original':{ status: '保持原尺寸', badge: '原尺寸',       cls: 'fit-original' },
+  };
+
+  function applyFit() {
+    const f = FIT_LABEL[fitEl.value];
+    fitStatus.textContent = f.status;
+    badge1.textContent = f.badge;
+    pages.className = 'pages ' + f.cls;
+    // 模拟测量：适应宽度=内容盒宽；放大到满宽也=满宽；原尺寸=自然宽
+    const avail = document.getElementById('doc1').clientWidth;
+    if (fitEl.value === 'fit-original') {
+      mmdSvg.style.width = ''; mmdSvg.style.height = '';
+    } else {
+      mmdSvg.style.width = avail + 'px';
+      mmdSvg.style.height = 'auto';
+    }
+  }
+
+  // 预设：极简 / 学术 / 现代
+  const THEMES = {
+    minimal:  { font: '"Segoe UI", "PingFang SC", sans-serif', h1: '22px', body: '13.5px', lineHeight: '1.6', serif: false },
+    academic: { font: 'Georgia, "Times New Roman", serif',     h1: '26px', body: '14.5px', lineHeight: '1.75', serif: true },
+    modern:   { font: '"Inter", "PingFang SC", sans-serif',    h1: '24px', body: '13px',   lineHeight: '1.55', serif: false },
+  };
+  function applyPreset() {
+    const t = THEMES[presetEl.value];
+    document.querySelectorAll('.doc').forEach(d => {
+      d.style.fontFamily = t.font;
+    });
+    document.querySelectorAll('.doc h1').forEach(h => h.style.fontSize = t.h1);
+    document.querySelectorAll('.doc p').forEach(p => { p.style.fontSize = t.body; p.style.lineHeight = t.lineHeight; });
+  }
+
+  scaleEl.addEventListener('input', applyScale);
+  fitEl.addEventListener('change', applyFit);
+  presetEl.addEventListener('change', applyPreset);
+  window.addEventListener('resize', applyFit);
+
+  applyScale();
+  applyFit();
+  applyPreset();
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "name": "elegant-pdf-export",
+  "version": "0.5.0",
+  "description": "Elegant, previewable PDF export for Obsidian with global page scaling, smart Mermaid diagram fitting and a bilingual UI.",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc --noEmit --skipLibCheck && node esbuild.config.mjs production",
+    "test": "node scripts/test.cjs",
+    "check:metadata": "node scripts/check-metadata.cjs"
+  },
+  "keywords": [
+    "obsidian",
+    "pdf",
+    "export",
+    "mermaid",
+    "bilingual",
+    "i18n"
+  ],
+  "license": "MIT",
+  "author": "D_H",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Dh-atomheart/elegant-pdf-export.git"
+  },
+  "homepage": "https://github.com/Dh-atomheart/elegant-pdf-export#readme",
+  "bugs": {
+    "url": "https://github.com/Dh-atomheart/elegant-pdf-export/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@pdf-lib/standard-fonts": "^1.0.0",
+    "@pdf-lib/upng": "^1.0.1",
+    "@types/node": "^20.11.30",
+    "builtin-modules": "^3.3.0",
+    "esbuild": "^0.20.2",
+    "obsidian": "^1.5.7",
+    "pako": "^3.0.3",
+    "tslib": "^2.9.1",
+    "typescript": "^5.4.5"
+  },
+  "dependencies": {
+    "pdf-lib": "^1.17.1"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

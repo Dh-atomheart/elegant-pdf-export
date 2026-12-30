@@ -1,0 +1,10 @@
+{
+  "id": "elegant-pdf-export",
+  "name": "Elegant PDF Export",
+  "version": "0.5.0",
+  "minAppVersion": "1.5.7",
+  "description": "Elegant, previewable PDF export with global page scaling and smart Mermaid diagram fitting.",
+  "author": "D_H",
+  "authorUrl": "https://github.com/Dh-atomheart",
+  "isDesktopOnly": true
+}

@@ -1,0 +1,61 @@
+name: Bug report
+description: Report a problem with Elegant PDF Export
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please redact personal note content, local paths, and tokens before posting logs or screenshots.
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Plugin version
+      placeholder: "e.g. 0.5.0 (see manifest.json)"
+    validations:
+      required: true
+  - type: input
+    id: obsidian-version
+    attributes:
+      label: Obsidian version and OS
+      placeholder: "e.g. 1.15.0 / Windows 11"
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Obsidian interface language
+      placeholder: "e.g. zh-CN or en"
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the note structure/settings that trigger the issue if relevant.
+      placeholder: |
+        1. Open ...
+        2. Set ...
+        3. Export ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Screenshots or an exported sample PDF without private content help a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics / logs (redacted)
+      description: Optional. On export failure the plugin writes files in the OS temp directory under elegant-pdf-export/.
+    validations:
+      required: false

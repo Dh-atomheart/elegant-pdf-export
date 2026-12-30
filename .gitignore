@@ -1,0 +1,15 @@
+node_modules/
+.pnpm-store/
+.test-build/
+.test-build2/
+.backup/
+.scratch/
+coverage/
+.vscode/
+.idea/
+.env
+.env.*
+*.tsbuildinfo
+Thumbs.db
+*.log
+.DS_Store

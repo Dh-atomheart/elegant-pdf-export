@@ -1,0 +1,494 @@
+/* Elegant PDF Export — modal chrome only.
+   Document typography lives in src/presets.ts (injected at runtime). */
+
+.bp-modal {
+  width: min(1200px, 96vw);
+  /* Keep the whole sheet inside short windows; .modal-content scrolls. */
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 48px);
+}
+
+.bp-modal .modal-content {
+  padding: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.bp-layout {
+  display: flex;
+  min-height: 0;
+  height: min(72vh, 720px);
+}
+
+/* ---------------------------------------------------------- config */
+
+.bp-config {
+  width: 290px;
+  flex: 0 0 290px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: 14px 16px 24px;
+  border-right: 1px solid var(--background-modifier-border);
+}
+
+.bp-group {
+  margin-bottom: 18px;
+}
+
+.bp-group-title {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+
+.bp-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.bp-row > label {
+  flex: 0 0 58px;
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.bp-row select,
+.bp-row input[type="number"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.bp-row input[type="number"] {
+  width: 64px;
+}
+
+.bp-row select:disabled,
+.bp-row input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.bp-unit {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.bp-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin-bottom: 7px;
+  cursor: pointer;
+}
+
+.bp-check > input[type="checkbox"] {
+  margin: 0;
+  cursor: pointer;
+}
+
+.bp-check.is-disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.bp-check.is-disabled > input[type="checkbox"] {
+  cursor: default;
+}
+
+.bp-hint {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+.bp-hint.is-warn {
+  color: var(--text-warning, #b7791f);
+}
+
+.bp-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 10px 0 6px;
+}
+
+.bp-stack {
+  margin-top: 4px;
+}
+
+.bp-stack .bp-row > label {
+  flex: 0 0 58px;
+}
+
+/* Validation messages (blocking errors / non-blocking warnings). */
+.bp-validation {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bp-validation-item {
+  font-size: 11px;
+  line-height: 1.45;
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+
+.bp-validation-item.is-error {
+  color: var(--text-error, #c0392b);
+  background: rgba(192, 57, 43, 0.1);
+}
+
+.bp-validation-item.is-warn {
+  color: var(--text-warning, #b7791f);
+  background: rgba(183, 121, 31, 0.12);
+}
+
+/* Text-style reset button used inside hints and the validation area. */
+.bp-btn-reset {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.bp-btn-reset:hover {
+  background: transparent;
+  color: var(--text-accent);
+}
+
+.bp-btn-reset:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+/* zoom card */
+.bp-zoom-card {
+  border: 1px solid var(--interactive-accent);
+  border-radius: 10px;
+  padding: 12px;
+  background: var(--background-secondary);
+}
+
+.bp-zoom-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.bp-zoom-head b {
+  font-variant-numeric: tabular-nums;
+}
+
+.bp-slider {
+  width: 100%;
+  accent-color: var(--interactive-accent);
+}
+
+.bp-full {
+  width: 100%;
+}
+
+.bp-margin-custom.is-hidden,
+.bp-row.is-hidden {
+  display: none;
+}
+
+/* --------------------------------------------------------- preview */
+
+/* Preview toolbar: page navigation, zoom controls and overflow toggles. */
+.bp-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  font-size: 12px;
+}
+
+.bp-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bp-toolbar-spacer {
+  margin-left: auto;
+}
+
+.bp-toolbar button,
+.bp-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  min-height: 0;
+  padding: 2px 8px;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.bp-toolbar button:disabled,
+.bp-toolbar-btn:disabled,
+.bp-toolbar-btn.is-disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.bp-toolbar button.is-active,
+.bp-toolbar-btn.is-active {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  box-shadow: none;
+}
+
+.bp-toolbar button.is-active:hover,
+.bp-toolbar-btn.is-active:hover {
+  background: var(--interactive-accent-hover, var(--interactive-accent));
+  color: var(--text-on-accent);
+}
+
+.bp-toolbar button:focus-visible,
+.bp-toolbar-btn:focus-visible,
+.bp-toolbar input:focus-visible,
+.bp-toolbar select:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 1px;
+}
+
+.bp-toolbar-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bp-page-input {
+  width: 46px;
+  height: 26px;
+  padding: 0 4px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.bp-toolbar select {
+  height: 26px;
+  min-height: 0;
+  padding: 0 6px;
+  font-size: 12px;
+}
+
+.bp-preview-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.bp-preview {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 18px;
+  background: var(--background-primary-alt);
+  overscroll-behavior: contain;
+}
+
+.bp-preview:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: -2px;
+}
+
+/* Pages are left aligned (and horizontally scrollable) when wider than the
+   preview; the auto margins centre them only when there is free space. */
+.bp-pages {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+/* One sheet of paper. width / height / padding are written inline by the
+   modal so the frame always matches the selected page size and margins. */
+.bp-page {
+  position: relative;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  overflow: hidden;
+  margin: 0 auto;
+  background: #ffffff;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+}
+
+/* Header / footer overlay drawn across each preview sheet. The page content
+   padding comes from inline styles, so this overlay ignores pointer events. */
+.bp-page-chrome {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 9px;
+  line-height: 1.2;
+  color: #9aa0a6;
+}
+
+.bp-chrome-header {
+  position: absolute;
+  top: 4px;
+  left: 8mm;
+  right: 8mm;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.bp-chrome-footer {
+  position: absolute;
+  bottom: 4px;
+  left: 8mm;
+  right: 8mm;
+  text-align: right;
+}
+
+/* Overflow fallback: a block taller than a page grows its frame. */
+.bp-page.is-oversized,
+.bp-page.is-continuous {
+  height: auto !important;
+}
+
+.bp-page > .bp-doc {
+  margin: 0 !important;
+}
+
+/* Off-screen stage used to lay the document out once for measuring. */
+.bp-stage {
+  position: fixed;
+  left: -20000px;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.bp-doc.bp-hide-title .__title__ {
+  display: none;
+}
+
+.bp-loading,
+.bp-error {
+  margin: auto;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.bp-error {
+  color: var(--text-error);
+}
+
+.bp-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.bp-loading::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  border: 2px solid var(--background-modifier-border);
+  border-top-color: var(--interactive-accent);
+  border-radius: 50%;
+  animation: bp-spin 0.8s linear infinite;
+}
+
+@keyframes bp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bp-error-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  justify-content: center;
+}
+
+.bp-status {
+  flex: 0 0 auto;
+  padding: 8px 16px;
+  border-top: 1px solid var(--background-modifier-border);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------- footer */
+
+.bp-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.bp-footer button.mod-cancel {
+  color: var(--text-muted);
+}
+
+/* ------------------------------------------------------ responsive */
+
+@media (max-width: 900px) {
+  .bp-layout {
+    flex-direction: column;
+    height: auto;
+    max-height: 82vh;
+    /* Very short windows: scroll config + preview together instead of
+       clipping the preview behind the footer. */
+    overflow-y: auto;
+  }
+
+  .bp-config {
+    width: 100%;
+    flex: 0 0 auto;
+    max-height: 38vh;
+    box-sizing: border-box;
+    border-right: none;
+    border-bottom: 1px solid var(--background-modifier-border);
+  }
+
+  .bp-preview-wrap {
+    min-height: 300px;
+    flex: 1 1 auto;
+  }
+}
